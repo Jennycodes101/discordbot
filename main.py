@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sqlite3
 
 import aiohttp
 import discord
 import uvicorn
 from discord.ext import commands
 from fastapi import FastAPI, Header, HTTPException, Request
+from pydantic import ValidationError
 
 from models.database import Database, PendingScrim
 from models.schemas import ScrimRequest
@@ -133,7 +135,7 @@ def create_web_app(bot: DriftLeagueBot, settings: Settings) -> FastAPI:
         data = await request.json()
         try:
             payload = ScrimRequest.model_validate(data)
-        except Exception as exc:
+        except ValidationError as exc:
             raise HTTPException(status_code=422, detail=f"Invalid payload: {exc}") from exc
 
         is_new = await bot.db.record_webhook_event(payload.scrim_id)
@@ -142,7 +144,7 @@ def create_web_app(bot: DriftLeagueBot, settings: Settings) -> FastAPI:
 
         try:
             await bot.handle_scrim_request(payload)
-        except Exception as exc:
+        except (discord.HTTPException, discord.Forbidden, RuntimeError, sqlite3.Error) as exc:
             logger.exception("Failed handling scrim webhook", extra={"scrim_id": payload.scrim_id})
             raise HTTPException(status_code=500, detail="Failed to process scrim request") from exc
 

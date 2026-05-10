@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import discord
 from discord import app_commands
 from discord.ext import commands
 
+if TYPE_CHECKING:
+    from main import DriftLeagueBot
+
 
 class GeneralCog(commands.Cog):
-    def __init__(self, bot: "DriftLeagueBot") -> None:  # type: ignore[name-defined]
+    def __init__(self, bot: "DriftLeagueBot") -> None:
         self.bot = bot
 
     @app_commands.command(name="status", description="Show current bot sync status")

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -11,9 +13,12 @@ from models.schemas import TeamLinkPayload
 
 logger = logging.getLogger(__name__)
 
+if TYPE_CHECKING:
+    from main import DriftLeagueBot
+
 
 class SetupCog(commands.GroupCog, group_name="setup", group_description="Team setup commands"):
-    def __init__(self, bot: "DriftLeagueBot") -> None:  # type: ignore[name-defined]
+    def __init__(self, bot: "DriftLeagueBot") -> None:
         self.bot = bot
         super().__init__()
 
@@ -50,7 +55,7 @@ class SetupCog(commands.GroupCog, group_name="setup", group_description="Team se
         try:
             await self.bot.api_client.post_team_link(payload)
             await self.bot.db.upsert_team_link(link)
-        except Exception:
+        except (aiohttp.ClientError, RuntimeError):
             logger.exception("Failed linking team", extra={"team_id": team_id, "guild_id": interaction.guild.id})
             await interaction.followup.send(
                 "Failed to link with driftleague.co. Please verify the team ID and try again.",
@@ -83,7 +88,7 @@ class SetupCog(commands.GroupCog, group_name="setup", group_description="Team se
 
         try:
             await self.bot.api_client.post_team_link(payload)
-        except Exception:
+        except (aiohttp.ClientError, RuntimeError):
             logger.exception("Failed syncing scrim channel", extra={"guild_id": interaction.guild.id})
             await interaction.followup.send(
                 "Updated locally but failed to sync with driftleague.co. Please retry.",

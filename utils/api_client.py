@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 
 import aiohttp
+import discord
 
 from models.schemas import ScrimDecisionPayload, TeamLinkPayload
 
@@ -43,8 +44,12 @@ class WebsiteAPIClient:
         return f"{self.base_url}/scrims/{scrim_id}"
 
     def bot_invite_url(self, client_id: int) -> str:
-        # send_messages, embed_links, use_application_commands, read_message_history
-        permissions = 2147502080
+        permissions = discord.Permissions(
+            send_messages=True,
+            embed_links=True,
+            use_application_commands=True,
+            read_message_history=True,
+        ).value
         return (
             "https://discord.com/oauth2/authorize"
             f"?client_id={client_id}&permissions={permissions}&integration_type=0&scope=bot%20applications.commands"

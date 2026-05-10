@@ -23,6 +23,8 @@ Production-ready Discord bot (Python 3.11+, `discord.py` 2.4+) for Drift League 
 - `WEBSITE_BASE_URL`
 - Optional: `PORT` (or `WEBHOOK_PORT`), `WEBHOOK_HOST`, `DATABASE_PATH`
 
+> Security note: explicitly set `WEBHOOK_HOST` in production to your intended bind address/network policy.
+
 ## Installation
 
 ```bash

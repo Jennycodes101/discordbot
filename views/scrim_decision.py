@@ -1,14 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import logging
+from typing import TYPE_CHECKING
 
+import aiohttp
 import discord
 
 logger = logging.getLogger(__name__)
 
+if TYPE_CHECKING:
+    from main import DriftLeagueBot
+
 
 class ScrimDecisionView(discord.ui.View):
-    def __init__(self, bot: "DriftLeagueBot", *, disabled: bool = False) -> None:  # type: ignore[name-defined]
+    def __init__(self, bot: "DriftLeagueBot", *, disabled: bool = False) -> None:
         super().__init__(timeout=None)
         self.bot = bot
         self.accept_button.disabled = disabled
@@ -53,7 +59,7 @@ class ScrimDecisionView(discord.ui.View):
                 decision=decision,
                 responder_discord_id=interaction.user.id,
             )
-        except Exception:
+        except (aiohttp.ClientError, RuntimeError, asyncio.TimeoutError):
             logger.exception("Failed to post scrim decision", extra={"scrim_id": scrim_id})
             await interaction.response.send_message(
                 "Failed to send your decision to driftleague.co. Please try again shortly.",
